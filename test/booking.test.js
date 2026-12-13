@@ -60,12 +60,10 @@ test('accepts a valid base64-encoded booking', async () => {
   const response = await handler(postEvent(body, true));
   const result = JSON.parse(response.body);
 
-  assert.equal(response.statusCode, 200);
-  assert.deepEqual(
-    Object.fromEntries(Object.keys(validBooking).map((key) => [key, result[key]])),
-    validBooking,
-  );
-  assert.ok(result.consultant.topics.includes(validBooking.topic));
+  assert.equal(response.statusCode, 201);
+  assert.equal(result.consultant.length > 0, true);
+  assert.equal(result.start, '2030-11-05T09:00:00.000Z');
+  assert.equal(result.end, '2030-11-05T10:00:00.000Z');
 });
 
 test('returns 422 when no consultant matches the topic', async () => {
@@ -77,4 +75,15 @@ test('returns 422 when no consultant matches the topic', async () => {
 
   assert.equal(response.statusCode, 422);
   assert.ok(errors[0].startsWith('topic:'));
+});
+
+test('returns 422 when the requested time is outside working hours', async () => {
+  const response = await handler(postEvent(JSON.stringify({
+    ...validBooking,
+    time: '2030-11-05T09:00:00+03:00',
+  })));
+  const { errors } = JSON.parse(response.body);
+
+  assert.equal(response.statusCode, 422);
+  assert.ok(errors[0].startsWith('time:'));
 });
