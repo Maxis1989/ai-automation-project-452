@@ -8,7 +8,7 @@ lint:
 
 deploy:
 	rm -f function.zip
-	zip -r function.zip index.js package.json package-lock.json
+	zip -r function.zip index.js src package.json package-lock.json
 	yc serverless function version create \
 		--function-name booking \
 		--runtime nodejs22 \
