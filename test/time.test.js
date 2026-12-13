@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { test } from 'vitest';
 import { getConsultationEndTime, validateConsultationTime } from '../src/time.js';
 
 const now = new Date('2030-11-04T00:00:00.000Z');
@@ -19,6 +19,10 @@ test('accepts exactly 18:00 Moscow time as the last start time', () => {
   assert.equal(validateConsultationTime(new Date('2030-11-05T15:00:00Z'), now), null);
 });
 
+test('accepts exactly 10:00 Moscow time as the first start time', () => {
+  assert.equal(validateConsultationTime(new Date('2030-11-05T07:00:00Z'), now), null);
+});
+
 test('rejects times outside business hours', () => {
   assert.match(
     validateConsultationTime(new Date('2030-11-05T06:59:00Z'), now),
@@ -26,6 +30,10 @@ test('rejects times outside business hours', () => {
   );
   assert.match(
     validateConsultationTime(new Date('2030-11-05T15:01:00Z'), now),
+    /^time:/,
+  );
+  assert.match(
+    validateConsultationTime(new Date('2030-11-05T15:30:00Z'), now),
     /^time:/,
   );
 });

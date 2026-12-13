@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
-import test from 'node:test';
+import { test } from 'vitest';
 import { handler } from '../index.js';
 import { parseBookingRequest } from '../src/booking.js';
 

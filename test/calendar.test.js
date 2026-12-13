@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import console from 'node:console';
 import process from 'node:process';
-import test from 'node:test';
+import { test } from 'vitest';
 import { buildCalendarEvent } from '../src/calendar.js';
 import { handler } from '../index.js';
 

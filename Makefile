@@ -1,10 +1,13 @@
-.PHONY: install lint deploy
+.PHONY: install lint test deploy
 
 install:
 	npm ci
 
 lint:
 	npm run lint
+
+test:
+	npm test
 
 deploy:
 	$(if $(and $(strip $(CALDAV_URL)),$(strip $(CALDAV_USER)),$(strip $(CALDAV_PASSWORD))),,@$(error Set CALDAV_URL, CALDAV_USER, and CALDAV_PASSWORD before deploying))
