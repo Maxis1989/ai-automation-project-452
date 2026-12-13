@@ -58,7 +58,23 @@ test('validates email and timezone-aware calendar time', async () => {
 test('accepts a valid base64-encoded booking', async () => {
   const body = Buffer.from(JSON.stringify(validBooking)).toString('base64');
   const response = await handler(postEvent(body, true));
+  const result = JSON.parse(response.body);
 
   assert.equal(response.statusCode, 200);
-  assert.deepEqual(JSON.parse(response.body), validBooking);
+  assert.deepEqual(
+    Object.fromEntries(Object.keys(validBooking).map((key) => [key, result[key]])),
+    validBooking,
+  );
+  assert.ok(result.consultant.topics.includes(validBooking.topic));
+});
+
+test('returns 422 when no consultant matches the topic', async () => {
+  const response = await handler(postEvent(JSON.stringify({
+    ...validBooking,
+    topic: 'astrology',
+  })));
+  const { errors } = JSON.parse(response.body);
+
+  assert.equal(response.statusCode, 422);
+  assert.ok(errors[0].startsWith('topic:'));
 });
