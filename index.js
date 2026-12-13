@@ -12,15 +12,25 @@ import { buildCalendarEvent } from './src/calendar.js';
 const consultantsPath = join(import.meta.dirname, 'consultants.json');
 const consultants = JSON.parse(readFileSync(consultantsPath, 'utf8'));
 
-const jsonResponse = (statusCode, body) => ({
-  statusCode,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(body),
-});
-
 export const handler = async (event) => {
+  const allowedOrigin = process.env.ALLOWED_ORIGIN ?? '';
+  const jsonResponse = (statusCode, body, additionalHeaders = {}) => ({
+    statusCode,
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': allowedOrigin,
+      ...additionalHeaders,
+    },
+    body: body === undefined ? '' : JSON.stringify(body),
+  });
+
+  if (event?.httpMethod === 'OPTIONS') {
+    return jsonResponse(204, undefined, {
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    });
+  }
+
   if (event?.httpMethod !== 'POST') {
     return jsonResponse(405, { errors: ['method: используйте POST'] });
   }

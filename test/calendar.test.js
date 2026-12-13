@@ -19,7 +19,7 @@ const postEvent = (body) => ({
 });
 
 const withCalendarEnvironment = async (action) => {
-  const variableNames = ['CALDAV_URL', 'CALDAV_USER', 'CALDAV_PASSWORD'];
+  const variableNames = ['CALDAV_URL', 'CALDAV_USER', 'CALDAV_PASSWORD', 'ALLOWED_ORIGIN'];
   const previousEnvironment = Object.fromEntries(
     variableNames.map((name) => [name, process.env[name]]),
   );
@@ -28,6 +28,7 @@ const withCalendarEnvironment = async (action) => {
   process.env.CALDAV_URL = 'https://caldav.example/calendars/school/events-1/';
   process.env.CALDAV_USER = 'school@yandex.ru';
   process.env.CALDAV_PASSWORD = 'test-password';
+  process.env.ALLOWED_ORIGIN = 'https://hexlet-components.github.io';
 
   try {
     return await action();
@@ -80,6 +81,10 @@ test('PUTs the calendar event and returns 201 after success', async () => {
     const body = JSON.parse(response.body);
 
     assert.equal(response.statusCode, 201);
+    assert.equal(
+      response.headers['Access-Control-Allow-Origin'],
+      'https://hexlet-components.github.io',
+    );
     assert.match(String(requestUrl), /\/[0-9a-f-]+\.ics$/);
     assert.equal(requestOptions.method, 'PUT');
     assert.equal(
@@ -99,7 +104,7 @@ test('PUTs the calendar event and returns 201 after success', async () => {
 });
 
 test('returns 502 when CalDAV environment variables are missing', async () => {
-  const variableNames = ['CALDAV_URL', 'CALDAV_USER', 'CALDAV_PASSWORD'];
+  const variableNames = ['CALDAV_URL', 'CALDAV_USER', 'CALDAV_PASSWORD', 'ALLOWED_ORIGIN'];
   const previousEnvironment = Object.fromEntries(
     variableNames.map((name) => [name, process.env[name]]),
   );

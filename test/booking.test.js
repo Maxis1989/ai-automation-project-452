@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
+import process from 'node:process';
 import { test } from 'vitest';
 import { handler } from '../index.js';
 import { parseBookingRequest } from '../src/booking.js';
@@ -15,6 +16,36 @@ const postEvent = (body, isBase64Encoded = false) => ({
   httpMethod: 'POST',
   body,
   isBase64Encoded,
+});
+
+test('handles CORS preflight and adds the configured origin to POST responses', async () => {
+  const previousOrigin = process.env.ALLOWED_ORIGIN;
+  process.env.ALLOWED_ORIGIN = 'https://hexlet-components.github.io';
+
+  try {
+    const preflight = await handler({ httpMethod: 'OPTIONS' });
+    const post = await handler({ httpMethod: 'POST' });
+
+    assert.equal(preflight.statusCode, 204);
+    assert.equal(preflight.body, '');
+    assert.equal(
+      preflight.headers['Access-Control-Allow-Origin'],
+      'https://hexlet-components.github.io',
+    );
+    assert.equal(preflight.headers['Access-Control-Allow-Methods'], 'POST, OPTIONS');
+    assert.equal(preflight.headers['Access-Control-Allow-Headers'], 'Content-Type');
+    assert.equal(post.statusCode, 400);
+    assert.equal(
+      post.headers['Access-Control-Allow-Origin'],
+      'https://hexlet-components.github.io',
+    );
+  } finally {
+    if (previousOrigin === undefined) {
+      delete process.env.ALLOWED_ORIGIN;
+    } else {
+      process.env.ALLOWED_ORIGIN = previousOrigin;
+    }
+  }
 });
 
 test('rejects methods other than POST', async () => {
