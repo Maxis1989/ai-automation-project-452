@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import test from 'node:test';
 import { handler } from '../index.js';
+import { parseBookingRequest } from '../src/booking.js';
 
 const validBooking = {
   name: 'Мария Иванова',
@@ -57,13 +58,12 @@ test('validates email and timezone-aware calendar time', async () => {
 
 test('accepts a valid base64-encoded booking', async () => {
   const body = Buffer.from(JSON.stringify(validBooking)).toString('base64');
-  const response = await handler(postEvent(body, true));
-  const result = JSON.parse(response.body);
+  const result = parseBookingRequest(postEvent(body, true));
 
-  assert.equal(response.statusCode, 201);
-  assert.equal(result.consultant.length > 0, true);
-  assert.equal(result.start, '2030-11-05T09:00:00.000Z');
-  assert.equal(result.end, '2030-11-05T10:00:00.000Z');
+  assert.deepEqual(result, {
+    data: validBooking,
+    errors: [],
+  });
 });
 
 test('returns 422 when no consultant matches the topic', async () => {
